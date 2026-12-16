@@ -46,7 +46,7 @@ We constructed 10 candidate features representing visitor composition, activity 
 
 The evening and weekend activity ratios rely on the assumptions that the time-slot counts represent interval totals and that the day-specific population counts are comparable. These ratios are proxies based on the published column labels, not verified hourly or daily rates.
 
-We compared candidate correlations using a common complete-case sample. Male Proportion was retained instead of Gender Ratio because both describe gender composition (r = 0.992). Friday Activity Ratio was excluded in favor of the full weekday comparison. Sales per Traffic was excluded for interpretive reasons because floating population does not necessarily represent actual customers, not because of strong correlation with Total Sales (r = 0.286). Identifiers and categorical codes were excluded from PCA and clustering. Undefined selected ratios were not imputed.
+We compared candidate correlations using a common complete-case sample. Male Proportion was retained instead of Gender Ratio because both describe gender composition (r = 0.992). Friday Activity Ratio was excluded in favor of the full weekday comparison. Sales per Traffic was excluded for interpretive reasons because floating population does not necessarily represent actual customers, not because of strong correlation with Total Sales (r = 0.286). Although Evening Activity Ratio and Weekend-to-Weekday Ratio were positively correlated (r = 0.759), both were retained because they capture different aspects of activity timing. Identifiers and categorical codes were excluded from PCA and clustering. Undefined selected ratios were not imputed.
 
 A `log(1 + x)` transformation was applied to Evening Activity Ratio, Weekend-to-Weekday Ratio, Total Sales, and Average Transaction Value to compress large values while retaining valid zeros in the activity ratios. All seven PCA inputs were then standardized to prevent differences in units and measurement scales from dominating the variance-based analysis. The original-scale engineered features were retained for subsequent cluster profiling and classification.
 
@@ -241,13 +241,13 @@ Commercial district types provide additional context for interpreting the cluste
 
 ### Cluster 1: Evening-Active Diversified
 
-Cluster 1 contains 911 districts (58.0%). It has the lowest mean Largest Industry Share (38.0%) and the highest mean evening and weekend activity ratios (1.083 and 1.041, respectively). These characteristics indicate relatively greater activity during evenings and weekends compared with lunchtime and weekdays, respectively, under the stated population aggregation assumptions, and less concentrated industry sales.
+Cluster 1 contains 911 districts (58.0%). It has the lowest mean Largest Industry Share (38.0%) and the highest mean evening and weekend activity ratios (1.083 and 1.041, respectively). Under the stated population aggregation assumptions, these ratios indicate greater evening and weekend activity relative to lunchtime and weekday activity, respectively, on average. The lower mean Largest Industry Share indicates less concentrated industry sales.
 
 Korean restaurants, pubs, and karaoke businesses account for 17.61%, 3.93%, and 0.66% of cluster sales, respectively. Business owners who depend on evening or weekend visitors could investigate these districts and assess whether extended operating hours or complementary services would suit their business models. However, visitor activity patterns alone do not establish purchasing demand or the profitability of longer operating hours.
 
 ### Cluster 2: High-Sales Weekday-Oriented
 
-Cluster 2 contains 239 districts (15.2%). It has the highest mean total sales (46.2 billion KRW) and male proportion (50.7%), along with the lowest mean evening and weekend activity ratios (0.752 and 0.745). Developed commercial districts account for 46.0% of this cluster, compared with 15.8% of the full analytical sample. Under the stated population aggregation assumptions, these districts exhibit relatively stronger weekday and lunchtime activity compared with weekend and evening activity, respectively.
+Cluster 2 contains 239 districts (15.2%). It has the highest mean total sales (46.2 billion KRW) and male proportion (50.7%), along with the lowest mean evening and weekend activity ratios (0.752 and 0.745). Developed commercial districts account for 46.0% of this cluster, compared with 15.8% of the full analytical sample. Under the stated population aggregation assumptions, these ratios indicate stronger weekday and lunchtime activity relative to weekend and evening activity, respectively, on average.
 
 Korean restaurants, clothing stores, and coffee and beverage businesses account for 13.47%, 10.73%, and 2.91% of cluster sales, respectively. Businesses targeting weekday visitors could investigate these districts, although high aggregate sales do not necessarily indicate strong demand for a particular industry or time period.
 
@@ -291,7 +291,7 @@ The four clusters provide a framework for comparing commercial environments acco
 
 ### Classification Method and Input Variables
 
-Random Forest was used for classification because it combines multiple decision trees trained on bootstrap samples and randomly selected features at each split. This randomization increases diversity among trees and helps control overfitting.
+Random Forest was selected because it combines multiple decision trees, each trained on a bootstrap sample, while considering a random subset of features at each split. This randomization increases diversity among trees and helps control overfitting.
 
 The target variable is the assigned cluster, and the predictors are the seven original-scale engineered features described in Section 2. District identifiers, principal component scores, and membership-derived variables were excluded from the predictors. No additional standardization was applied because Random Forest uses decision trees that split observations based on feature values rather than distances between observations.
 
@@ -411,10 +411,7 @@ In the cluster-specific beeswarm plots, red indicates high feature values and bl
 
 #### Cluster 1: Evening-Active Diversified
 
-Lower industry share and higher evening and weekend ratios support membership predictions, consistent with its diversified, evening-active profile.
-
-Cluster 1 has the lowest mean Largest Industry Share (37.95%) and the highest mean Evening Activity Ratio (1.083) and Weekend-to-Weekday Ratio (1.041). The SHAP results reinforce these descriptive characteristics by showing how lower industry concentration and relatively greater evening and weekend activity contribute to the model's predictions.
-
+Lower industry share and higher evening and weekend ratios support membership predictions. These contributions are consistent with Cluster 1 having the lowest mean Largest Industry Share (37.95%) and the highest mean Evening Activity Ratio (1.083) and Weekend-to-Weekday Ratio (1.041).
 ![Cluster 1 SHAP beeswarm plot](figures/shap_cluster_1.png)
 
 #### Cluster 2: High-Sales Weekday-Oriented
@@ -447,9 +444,7 @@ These results are consistent with Cluster 4 having the highest mean and median Y
 
 ### Comparison with Descriptive Cluster Profiles
 
-The SHAP results generally align with the descriptive cluster profiles.
-
-The descriptive profiles characterize the commercial districts assigned to each cluster, whereas SHAP explains which features contribute to the classification model's predictions.
+The SHAP results generally align with the descriptive cluster profiles while serving a different analytical purpose. Descriptive profiles characterize the districts assigned to each cluster, whereas SHAP explains how features contribute to the classification model's predictions.
 
 Two particularly informative findings emerge from this comparison. First, although Cluster 2 is characterized by high sales, activity timing contributes more strongly than sales to its membership predictions. Second, Young Adult Ratio is particularly important for Cluster 4 despite its lower global importance. These findings demonstrate why examining both global and cluster-specific feature contributions is useful.
 
