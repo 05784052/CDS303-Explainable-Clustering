@@ -1,3 +1,7 @@
+# Explainable Cluster Analysis of Seoul Commercial Districts
+
+G9 Team Project: Hyukjoon Choi, Yujin Yang
+
 ## 1. Research Question and Intended Audience
 
 **Research Question:** How do Seoul commercial districts in 2025 Q1 differ in visitor composition, activity timing, commercial scale, transaction value, and industry concentration?
@@ -7,7 +11,6 @@
 **Target Audience:** Seoul commercial-district planning staff, small-business support organizations, and business owners considering a location.
 
 **Purpose:** Our analysis aims to help planning staff and small-business support organizations compare commercial districts, prioritize field investigations, and identify where tailored support may be warranted. It also helps business owners identify potential locations for further investigation based on their business models. The analysis does not establish the effectiveness of specific interventions or predict business success.
-
 
 ## 2. Data Integration and PCA Summary
 
@@ -25,7 +28,7 @@ The two datasets cover different time periods. To ensure temporal consistency, w
 | Districts excluded due to undefined selected ratios | 1 |
 | **Final analysis sample** | **1,571** |
 
-Each row represents one commercial district in 2025 Q1. The inner join excludes districts without a match rather than assuming their sales are zero. District 3110946 was excluded because its selected ratios were undefined.
+Each row of the integrated dataset represents one commercial district in 2025 Q1. The inner join excludes districts without a match rather than assuming their sales are zero. District 3110946 was excluded because its selected ratios were undefined.
 
 ### Feature Engineering and Preprocessing
 
@@ -35,7 +38,7 @@ We constructed 10 candidate features representing visitor composition, activity 
 |---|---|---|
 | Male Proportion | Male floating population divided by the combined male and female floating population | Gender composition |
 | Young Adult Ratio | Floating population in their 20s divided by the combined floating population in their 30s, 40s, and 50s | Relative young adult presence |
-| Evening Activity Ratio | Evening population divided by four hours, relative to lunchtime population divided by three hours | Intraday activity patterns |
+| Evening Activity Ratio | (17:00–21:00 population / 4) divided by (11:00–14:00 population / 3) | Intraday activity patterns |
 | Weekend-to-Weekday Ratio | Mean weekend-day population divided by mean weekday population | Weekly activity patterns |
 | Total Sales | Estimated sales summed across industries within each district | Commercial scale |
 | Average Transaction Value | Total estimated sales divided by total recorded transactions | Average monetary value per transaction |
@@ -43,7 +46,7 @@ We constructed 10 candidate features representing visitor composition, activity 
 
 The evening and weekend activity ratios rely on the assumptions that the time-slot counts represent interval totals and that the day-specific population counts are comparable. These ratios are proxies based on the published column labels, not verified hourly or daily rates.
 
-We excluded redundant features and variables that did not directly support the research question. Identifiers and categorical codes were excluded from PCA and clustering. Districts with undefined selected ratios were excluded rather than imputed.
+We compared candidate correlations using a common complete-case sample. Male Proportion was retained instead of Gender Ratio because both describe gender composition (r = 0.992). Friday Activity Ratio was excluded in favor of the full weekday comparison. Sales per Traffic was excluded for interpretive reasons because floating population does not necessarily represent actual customers, not because of strong correlation with Total Sales (r = 0.286). Identifiers and categorical codes were excluded from PCA and clustering. Undefined selected ratios were not imputed.
 
 A `log(1 + x)` transformation was applied to Evening Activity Ratio, Weekend-to-Weekday Ratio, Total Sales, and Average Transaction Value to compress large values while retaining valid zeros in the activity ratios. All seven PCA inputs were then standardized to prevent differences in units and measurement scales from dominating the variance-based analysis. The original-scale engineered features were retained for subsequent cluster profiling and classification.
 
@@ -72,10 +75,9 @@ The four retained components represent the following dimensions:
 
 Beyond meeting the 80% cumulative explained variance threshold, retaining PC4 preserves additional variation associated with average transaction value. Commercial districts with similar total sales may differ in their average transaction values, a distinction that can help business owners compare locations in relation to their business models.
 
-### Connection to Subsequent Analysis
+![Individual and cumulative explained variance](figures/pca_variance.png)
 
-The four retained principal components explain 82.20% of the total variance. Their scores were used for clustering without further standardization, reducing input dimensionality while preserving the relative differences in variance among the retained components. The seven original-scale engineered features were used for cluster profiling and classification, allowing the identified clusters to be characterized in terms of their visitor composition, activity patterns, and commercial characteristics.
-
+![PCA eigenvalue scree plot](figures/pca_scree.png)
 
 ## 3. Clustering Methodology and Evaluation
 
@@ -90,7 +92,7 @@ Comparing the two methods allowed us to evaluate which approach achieves a bette
 
 ### Evaluation and Selection of the Number of Clusters
 
-We evaluated candidate solutions with 2 to 13 clusters using the silhouette score. We also applied the elbow method to examine changes in within-cluster sum of squared errors (SSE) for K-means. To avoid determining the number of clusters solely on the basis of a single evaluation metric, we compared cluster sizes and original-scale mean feature values for the K-means solutions with two, four, and six clusters.
+We evaluated K-means and Ward solutions with 2 to 13 clusters using the silhouette score. We also applied the elbow method to examine changes in within-cluster sum of squared errors (SSE) for K-means over k = 2–19. To avoid determining the number of clusters solely on the basis of a single evaluation metric, we compared cluster sizes and original-scale mean feature values for the K-means solutions with two, four, and six clusters.
 
 | Clustering Method | Number of Clusters | Silhouette Score |
 |---|---:|---:|
@@ -104,6 +106,12 @@ We selected **K-means with four clusters** because its silhouette score (0.3624)
 Although the SSE elbow occurs at k = 6 (distortion: 3,497.139), the six-cluster solution has a substantially lower silhouette score of 0.2379. This solution further separates high-concentration groups by sales level while retaining a young-adult-oriented group (62 districts). Rather than relying solely on the SSE elbow, we retained four clusters because they offer a higher silhouette score while providing interpretable profiles with fewer clusters.
 
 The silhouette score of 0.3624 suggests limited cluster separation. Nevertheless, the four-cluster solution offers a reasonable balance between clustering quality and practical interpretability.
+
+![K-means silhouette scores](figures/kmeans_silhouette.png)
+
+![Ward silhouette scores](figures/ward_silhouette.png)
+
+![K-means distortion elbow](figures/elbow.png)
 
 ### Final Clustering Model and Cluster Distribution
 
@@ -139,6 +147,9 @@ In the PC3–PC4 scatter plot, the young-adult-oriented cluster is more distingu
 
 The red crosses represent the cluster centroids. Because clustering was performed using all four retained principal components, each two-dimensional plot represents only part of the clustering space. Although the plots reveal distinct distributional patterns, the visual overlap and the silhouette score of 0.3624 suggest that the four-cluster solution captures meaningful differences among districts while exhibiting limited cluster separation.
 
+![Cluster assignments and centroids in PC1–PC2](figures/clusters_pc1_pc2.png)
+
+![Cluster assignments and centroids in PC3–PC4](figures/clusters_pc3_pc4.png)
 
 ## 4. Cluster Profiles and Interpretation
 
@@ -171,6 +182,22 @@ We grouped the original-scale engineered features by cluster to characterize dif
 | Largest Industry Share | 35.19% | 46.60% | 84.20% | 35.50% |
 
 The mean and median profiles reveal differences across the four clusters. The standardized mean heatmap facilitates comparisons across features measured on different scales, while the box plots illustrate within-cluster variation and differences in feature distributions.
+
+![Standardized mean cluster profiles](figures/profile_heatmap.png)
+
+![Male Proportion by cluster](figures/profile_male.png)
+
+![Young Adult Ratio by cluster](figures/profile_young.png)
+
+![Evening Activity Ratio by cluster](figures/profile_evening.png)
+
+![Weekend-to-Weekday Ratio by cluster](figures/profile_weekend.png)
+
+![Total Sales by cluster (log axis)](figures/profile_sales.png)
+
+![Average Transaction Value by cluster (log axis)](figures/profile_transaction.png)
+
+![Largest Industry Share by cluster](figures/profile_industry.png)
 
 ### Supplementary Industry Analysis
 
@@ -260,7 +287,6 @@ Mean sales exceed median sales in every cluster, so mean values alone should not
 
 The four clusters provide a framework for comparing commercial environments according to visitor composition, activity patterns, commercial scale, transaction value, and industry concentration. Business owners can use these profiles to identify districts for further investigation based on their target customers, operating hours, pricing strategies, and revenue models. These interpretations reflect observed commercial patterns rather than demonstrated business suitability or profitability.
 
-
 ## 5. Classification Methodology and Performance
 
 ### Classification Method and Input Variables
@@ -307,7 +333,7 @@ We compared three `max_features` settings (`None`, `sqrt`, and `0.5`), correspon
 | `sqrt` | 2 | 0.8919 | 0.0343 |
 | `0.5` | 3 | 0.8783 | 0.0322 |
 
-The comparison favors `sqrt`, but the differences between settings are smaller than the observed variation across folds.
+The comparison favors `sqrt`, although the validation scores vary across folds.
 
 We then performed grid search to evaluate feature subsampling, depth restrictions, and minimum leaf sizes across 18 parameter combinations, resulting in 90 cross-validation fits and one final refit.
 
@@ -351,12 +377,13 @@ The baseline and tuned models produced identical confusion matrices. The largest
 
 These errors indicate that the model does not always reproduce the original cluster assignments accurately, with most misclassifications involving predictions of Cluster 1. Individual district characteristics should therefore be examined alongside cluster membership.
 
+![Tuned Random Forest confusion matrix](figures/tuned_confusion.png)
+
 ### Interpretation of Classification Performance
 
 The high classification accuracy indicates that Random Forest can reproduce the existing cluster assignments with relatively few errors. However, because the cluster labels were generated from the full analytical dataset using transformations of the same seven features, these results do not independently validate the clusters or establish generalization to new districts or time periods.
 
 The classification model instead provides a basis for examining which original-scale engineered features contribute to cluster membership predictions through SHAP.
-
 
 ## 6. SHAP Analysis and Interpretation
 
@@ -376,6 +403,8 @@ Largest Industry Share, Evening Activity Ratio, and Weekend-to-Weekday Ratio are
 
 Global feature importance summarizes contribution magnitudes rather than directions. The cluster-specific SHAP plots provide further insight into how high or low feature values contribute to the prediction of membership in each cluster.
 
+![Global mean absolute SHAP values across class outputs](figures/shap_global.png)
+
 ### Cluster-Specific SHAP Analysis
 
 In the cluster-specific beeswarm plots, red indicates high feature values and blue indicates low values. Positive SHAP values contribute to higher predicted probabilities of membership in the displayed cluster, while negative values contribute to lower probabilities.
@@ -386,13 +415,17 @@ Lower industry share and higher evening and weekend ratios support membership pr
 
 Cluster 1 has the lowest mean Largest Industry Share (37.95%) and the highest mean Evening Activity Ratio (1.083) and Weekend-to-Weekday Ratio (1.041). The SHAP results reinforce these descriptive characteristics by showing how lower industry concentration and relatively greater evening and weekend activity contribute to the model's predictions.
 
+![Cluster 1 SHAP beeswarm plot](figures/shap_cluster_1.png)
+
 #### Cluster 2: High-Sales Weekday-Oriented
 
-Lower weekend and evening ratios and higher sales support membership predictions. Timing is more influential than sales despite the cluster having the highest mean sales.
+Lower weekend and evening ratios and higher sales support membership predictions.
 
 Although Cluster 2 has the highest mean and median total sales, its two timing ratios rank above sales in its SHAP summary. This illustrates the difference between a feature's prominence in the cluster profiles and its importance in the classification model.
 
 For the intended audience, these results suggest that comparisons of high-sales districts should consider activity timing alongside commercial scale rather than focusing on sales alone.
+
+![Cluster 2 SHAP beeswarm plot](figures/shap_cluster_2.png)
 
 #### Cluster 3: Concentrated Low-Sales
 
@@ -402,29 +435,25 @@ The supplementary industry analysis shows that Cluster 3 has approximately one-f
 
 Business owners comparing low-sales districts should therefore examine industry concentration, transaction value, and dominant industries rather than relying on total sales alone.
 
+![Cluster 3 SHAP beeswarm plot](figures/shap_cluster_3.png)
+
 #### Cluster 4: Young-Adult-Oriented
 
 Young Adult Ratio dominates, with high values supporting membership predictions. Lower average transaction values also support membership predictions, but their contributions are considerably smaller.
 
 These results are consistent with Cluster 4 having the highest mean and median Young Adult Ratio and the lowest mean and median Average Transaction Value. Despite its lower global importance, Young Adult Ratio is especially important for distinguishing Cluster 4 through the classification model.
 
+![Cluster 4 SHAP beeswarm plot](figures/shap_cluster_4.png)
+
 ### Comparison with Descriptive Cluster Profiles
 
-The SHAP results generally align with the descriptive cluster profiles while providing additional insight into the relative importance of features for cluster membership predictions.
-
-| Cluster | Distinguishing Descriptive Characteristics | Main SHAP Contribution Patterns |
-|---|---|---|
-| 1 | Lower industry concentration and higher evening and weekend activity ratios | Lower industry share and higher evening and weekend ratios |
-| 2 | Highest mean and median sales and lower evening and weekend activity ratios | Lower weekend and evening ratios and higher sales, with timing more influential than sales |
-| 3 | Lowest mean and median sales, highest transaction values, and highest industry concentration | Higher industry concentration, lower sales, and higher average transaction value |
-| 4 | Highest Young Adult Ratio and lowest average transaction value | Higher Young Adult Ratio, with smaller contributions from lower average transaction values |
+The SHAP results generally align with the descriptive cluster profiles.
 
 The descriptive profiles characterize the commercial districts assigned to each cluster, whereas SHAP explains which features contribute to the classification model's predictions.
 
 Two particularly informative findings emerge from this comparison. First, although Cluster 2 is characterized by high sales, activity timing contributes more strongly than sales to its membership predictions. Second, Young Adult Ratio is particularly important for Cluster 4 despite its lower global importance. These findings demonstrate why examining both global and cluster-specific feature contributions is useful.
 
 SHAP explains the Random Forest model's predictions rather than directly explaining the K-means clustering process. These contributions do not establish causal relationships or independently validate the identified clusters.
-
 
 ## 7. Key Findings and Practical Implications
 
@@ -456,7 +485,6 @@ Small-business support organizations can investigate whether concentrated distri
 
 These findings provide a starting point for comparing commercial districts and identifying potential business locations or support needs. They do not establish business suitability, predict profitability, or demonstrate the effectiveness of policy interventions.
 
-
 ## 8. Limitations and Future Improvements
 
 ### Limitations
@@ -467,7 +495,7 @@ The analysis covers only the first quarter of 2025. Commercial activity and visi
 
 #### Data Coverage and Measurement
 
-The population variables are based on estimates derived from mobile telecommunications data rather than direct counts of visitors or purchasing customers. The analysis excludes unmatched districts and districts with undefined ratios. In addition, the activity timing ratios rely on unverified assumptions about the aggregation of population counts. The results should therefore be interpreted as estimated commercial district characteristics rather than exact measurements.
+The population variables are based on estimates derived from mobile telecommunications data rather than direct counts of visitors or purchasing customers. The analysis excludes unmatched districts and districts with undefined selected ratios. In addition, the activity timing ratios rely on unverified assumptions about the aggregation of population counts. The results should therefore be interpreted as estimated commercial district characteristics rather than exact measurements.
 
 #### PCA and Clustering
 
